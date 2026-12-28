@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gravity Hearth — Cast Receiver</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+</head>
+<body class="tv-kiosk">
+  <canvas id="hearth-canvas" aria-label="Gravity Hearth TV Receiver"></canvas>
+
+  <script src="./audio.js"></script>
+  <script src="./cast.js"></script>
+  <script>
+    window.GRAVITY_HEARTH_RECEIVER_MODE = true;
+  </script>
+  <script src="./app.js"></script>
+  <script>
+    (() => {
+      'use strict';
+      const NAMESPACE = 'urn:x-cast:com.antigravity.gravityhearth';
+      if (!window.cast || !window.cast.framework) return;
+
+      const context = window.cast.framework.CastReceiverContext.getInstance();
+      context.addCustomMessageListener(NAMESPACE, (event) => {
+        const msg = event.data || {};
+        const api = window.GravityHearthApp;
+        if (!api) return;
+
+        switch (msg.type) {
+          case 'sync':
+            if (typeof msg.gravity === 'number') api.setGravity(msg.gravity);
+            if (typeof msg.volume === 'number') api.setVolume(msg.volume);
+            if (typeof msg.muted === 'boolean') api.setMuted(msg.muted);
+            if (typeof msg.blizzard === 'boolean') api.setBlizzard(msg.blizzard);
+            break;
+          case 'setGravity':
+            if (typeof msg.gravity === 'number') api.setGravity(msg.gravity);
+            break;
+          case 'setVolume':
+            if (typeof msg.volume === 'number') api.setVolume(msg.volume);
+            break;
+          case 'toggleAudio':
+            api.toggleAudio();
+            break;
+          case 'tossSparks':
+            api.tossSparks();
+            break;
+          case 'toggleWindow':
+            api.toggleWindowMode();
+            break;
+          case 'resetLogs':
+            api.resetLogs();
+            break;
+        }
+      });
+
+      const options = new window.cast.framework.CastReceiverOptions();
+      options.disableIdleTimeout = true;
+      options.customNamespaces = {
+        [NAMESPACE]: window.cast.framework.system.MessageType.JSON
+      };
+      context.start(options);
+    })();
+  </script>
+</body>
+</html>
