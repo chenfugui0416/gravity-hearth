@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0705" />
+  <title>Gravity Hearth</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <canvas id="hearth-canvas" aria-label="Gravity Hearth interactive fireplace"></canvas>
+
+  <div id="status-toast" class="status-toast" role="status" aria-live="polite"></div>
+  <div class="tv-exit-hint">TV Kiosk Mode · Press T or Esc to show controls</div>
+
+  <div class="hud-layer" id="hud-layer">
+    <header class="hud-card title-badge">
+      <h1>Gravity Hearth</h1>
+      <div class="subtitle" id="gravity-subtitle">1.00g · Classic Hearth</div>
+    </header>
+
+    <nav class="hud-card top-toolbar" aria-label="Hearth Controls">
+      <button id="btn-audio" class="icon-btn" type="button" title="Toggle hearth audio (M)" aria-label="Toggle hearth audio">
+        <svg id="icon-audio-muted" viewBox="0 0 24 24">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+        <svg id="icon-audio-on" viewBox="0 0 24 24" style="display:none;">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+      </button>
+
+      <button id="btn-reset-logs" class="icon-btn" type="button" title="Settle floating logs & props (R)" aria-label="Reset floating logs">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+          <path d="M3 3v5h5"></path>
+        </svg>
+      </button>
+
+      <button id="btn-tv" class="icon-btn" type="button" title="Enter TV Kiosk Mode (T)" aria-label="Enter TV Kiosk Mode">
+        <svg viewBox="0 0 24 24">
+          <rect x="2" y="4" width="20" height="14" rx="2"></rect>
+          <line x1="8" y1="21" x2="16" y2="21"></line>
+          <line x1="12" y1="18" x2="12" y2="21"></line>
+        </svg>
+      </button>
+
+      <button id="btn-cast" class="icon-btn" type="button" title="Cast to TV / Remote" aria-label="Cast to TV">
+        <svg viewBox="0 0 24 24">
+          <path d="M2 16.1A5 5 0 0 1 5.9 20"></path>
+          <path d="M2 12.05A9 9 0 0 1 9.95 20"></path>
+          <path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"></path>
+          <line x1="2" y1="20" x2="2.01" y2="20"></line>
+        </svg>
+      </button>
+
+      <button id="btn-fullscreen" class="icon-btn" type="button" title="Toggle fullscreen (F)" aria-label="Toggle fullscreen">
+        <svg viewBox="0 0 24 24">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+          <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
+          <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+          <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+        </svg>
+      </button>
+    </nav>
+
+    <button id="audio-pill" class="audio-pill" type="button">
+      <svg viewBox="0 0 24 24">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+      </svg>
+      <span>Enable hearth audio + fullscreen</span>
+    </button>
+
+    <aside id="cast-drawer" class="cast-drawer" aria-label="Cast and TV Controls">
+      <div class="cast-drawer-header">
+        <h2 id="cast-drawer-title">TV &amp; Google Cast</h2>
+        <button id="cast-drawer-close" class="cast-close-btn" type="button" aria-label="Close">×</button>
+      </div>
+
+      <div id="cast-setup-view" class="cast-section">
+        <p class="cast-note">
+          <strong>Instant Free TV Mode:</strong> Click below for clean TV Kiosk Mode (<code>?tv=1</code>, wake lock enabled) and use Chrome's built-in <em>Cast Tab</em>.
+        </p>
+        <button id="btn-enter-kiosk-from-drawer" class="remote-btn primary" type="button">Launch TV Kiosk Mode (?tv=1)</button>
+
+        <p class="cast-note" style="margin-top:4px;">
+          <strong>Google Cast Receiver:</strong> Have a registered Cast App ID pointing to <code>/receiver.html</code>? Paste it below to cast natively and use this browser as a remote.
+        </p>
+        <div class="cast-input-row">
+          <input id="cast-app-id-input" class="cast-input" type="text" placeholder="e.g. A1B2C3D4" maxlength="16" />
+          <button id="btn-save-cast-id" class="remote-btn" type="button">Save</button>
+        </div>
+        <button id="btn-start-cast" class="remote-btn" type="button">Connect Chromecast</button>
+      </div>
+
+      <div id="cast-remote-view" class="cast-section" style="display:none;">
+        <p class="cast-note" id="cast-device-label">Connected to TV</p>
+        <div class="remote-grid">
+          <button id="remote-btn-audio" class="remote-btn primary" type="button">Mute TV Audio</button>
+          <button id="remote-btn-spark" class="remote-btn" type="button">Toss Sparks</button>
+          <button id="remote-btn-window" class="remote-btn" type="button">Window: Synced</button>
+          <button id="remote-btn-reset" class="remote-btn" type="button">Settle Logs &amp; Props</button>
+        </div>
+        <div class="slider-row" style="margin-top:4px;">
+          <span class="slider-label">VOLUME</span>
+          <input id="remote-volume" class="gravity-range" type="range" min="0" max="100" value="78" />
+          <span id="remote-volume-readout" class="slider-readout">78%</span>
+        </div>
+        <button id="remote-btn-disconnect" class="remote-btn danger" type="button">Disconnect</button>
+      </div>
+    </aside>
+
+    <section class="hud-card gravity-dock" aria-label="Gravity Dial">
+      <div class="preset-row">
+        <button class="preset-btn active" type="button" data-gravity="1.0">
+          <span class="g-val">1.0g</span>
+          <span class="g-name">Classic</span>
+        </button>
+        <button class="preset-btn" type="button" data-gravity="0.16">
+          <span class="g-val">0.16g</span>
+          <span class="g-name">Lunar</span>
+        </button>
+        <button class="preset-btn" type="button" data-gravity="0.0">
+          <span class="g-val">0.0g</span>
+          <span class="g-name">Weightless</span>
+        </button>
+        <button class="preset-btn" type="button" data-gravity="-0.3">
+          <span class="g-val">-0.3g</span>
+          <span class="g-name">Reverse</span>
+        </button>
+      </div>
+
+      <div class="slider-row">
+        <span class="slider-label">GRAVITY</span>
+        <input
+          id="gravity-slider"
+          class="gravity-range"
+          type="range"
+          min="-0.3"
+          max="1.0"
+          step="0.01"
+          value="1.0"
+          aria-label="Continuous gravity dial"
+        />
+        <span id="gravity-readout" class="slider-readout">1.00g</span>
+      </div>
+
+      <div class="dock-hint">
+        Click window, candles, or cabin props · Drag firebox to stir · Press 1–4 for gravity
+      </div>
+    </section>
+  </div>
+
+  <script src="./audio.js"></script>
+  <script src="./cast.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
